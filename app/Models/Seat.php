@@ -13,4 +13,9 @@ class Seat extends Model
     {
         return $this->hasOne(Stay::class)->whereIn('status', ['active', 'ended']);
     }
+
+    public function activeReservation(): HasOne
+    {
+        return $this->hasOne(Reservation::class)->where('status', 'active');
+    }
 }

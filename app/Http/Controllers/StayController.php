@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Payment;
 use App\Models\RatePlan;
+use App\Models\Reservation;
 use App\Models\Seat;
 use App\Models\Stay;
 use App\Services\BillingService;
@@ -41,6 +42,9 @@ class StayController extends Controller
             }
             throw $e;
         }
+
+        // Starting a session uses up this seat's reservation
+        Reservation::where('seat_id', $seat->id)->where('status', 'active')->update(['status' => 'used']);
 
         return response()->json($stay->load('seat'), 201);
     }
