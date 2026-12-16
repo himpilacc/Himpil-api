@@ -21,5 +21,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/stays/{stay}/pay', [StayController::class, 'pay']);
     Route::post('/stays/{stay}/cancel', [StayController::class, 'cancel']);
 
+    Route::get('/reports/today', [ReportController::class, 'today']);
     Route::get('/reports/daily', [ReportController::class, 'daily']);
 });

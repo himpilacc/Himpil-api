@@ -7,14 +7,31 @@ use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    // Daily sales with separate cash and GCash totals (admin only)
-    // Set APP_TIMEZONE=Asia/Manila so "today" matches the shop's day.
+    private const SHOP_TZ = 'Asia/Manila';
+
+    // Today's totals for the floor screen (staff and admin)
+    public function today()
+    {
+        return $this->totals(now(self::SHOP_TZ)->toDateString());
+    }
+
+    // Daily sales for any date (admin only)
     public function daily(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403, 'Admin only');
-        $date = $request->query('date', today()->toDateString());
+        $d = $request->validate(['date' => 'nullable|date_format:Y-m-d']);
 
-        $rows = Payment::whereDate('created_at', $date)->get();
+        return $this->totals($d['date'] ?? now(self::SHOP_TZ)->toDateString());
+    }
+
+    // A "day" is midnight to midnight in the shop's time, whatever the server uses
+    private function totals(string $date): array
+    {
+        $start = now(self::SHOP_TZ)->parse($date, self::SHOP_TZ)->startOfDay();
+        $from = $start->copy()->setTimezone(config('app.timezone'));
+        $to = $start->copy()->addDay()->setTimezone(config('app.timezone'));
+
+        $rows = Payment::where('created_at', '>=', $from)->where('created_at', '<', $to)->get();
 
         return [
             'date' => $date,
