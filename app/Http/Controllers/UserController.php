@@ -45,8 +45,13 @@ class UserController extends Controller
     public function update(User $user, Request $request)
     {
         $this->adminOnly($request);
+        if ($request->has('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
         $d = $request->validate([
             'name' => 'sometimes|required|string|max:100',
+            'email' => 'sometimes|required|email|max:150|unique:users,email,'.$user->id,
+            'current_password' => 'nullable|string',
             'role' => 'sometimes|required|in:admin,staff',
             'password' => 'sometimes|required|string|min:8',
             'disabled' => 'sometimes|required|boolean',
@@ -56,14 +61,22 @@ class UserController extends Controller
         abort_if($isMe && (($d['disabled'] ?? false) || ($d['role'] ?? 'admin') !== 'admin'), 422,
             'You cannot disable or demote your own account');
 
+        // Changing your own sign-in details needs your current password
+        $changesLogin = isset($d['password']) || (isset($d['email']) && $d['email'] !== $user->email);
+        abort_if($isMe && $changesLogin && ! Hash::check($d['current_password'] ?? '', $user->password), 422,
+            'Your current password is wrong');
+        unset($d['current_password']);
+
         if (isset($d['password'])) {
             $d['password'] = Hash::make($d['password']);
         }
         $user->forceFill($d)->save();
 
-        // Sign the person out everywhere if their access changed
-        if (! $isMe && ($user->wasChanged(['password', 'role', 'disabled']))) {
-            $user->tokens()->delete();
+        // Sign out other devices if the sign-in details or access changed
+        if ($user->wasChanged(['email', 'password', 'role', 'disabled'])) {
+            $user->tokens()
+                ->when($isMe, fn ($q) => $q->where('id', '!=', $request->user()->currentAccessToken()->id))
+                ->delete();
         }
 
         return $this->shape($user);
