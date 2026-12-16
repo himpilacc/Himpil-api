@@ -7,6 +7,7 @@ use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SeatController;
 use App\Http\Controllers\StayController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -27,6 +28,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/change-requests', [ChangeRequestController::class, 'index']);
     Route::post('/change-requests', [ChangeRequestController::class, 'store']);
     Route::post('/change-requests/{changeRequest}/decide', [ChangeRequestController::class, 'decide']);
+
+    Route::post('/seats', [SeatController::class, 'store']);
+    Route::put('/seats/{seat}', [SeatController::class, 'update']);
+    Route::delete('/seats/{seat}', [SeatController::class, 'destroy']);
+    Route::put('/rates', [SeatController::class, 'updateRates']);
+
+    Route::get('/users', [UserController::class, 'index']);
+    Route::post('/users', [UserController::class, 'store']);
+    Route::put('/users/{user}', [UserController::class, 'update']);
 
     Route::get('/reports/today', [ReportController::class, 'today']);
     Route::get('/reports/daily', [ReportController::class, 'daily']);

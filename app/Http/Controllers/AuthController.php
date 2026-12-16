@@ -12,9 +12,12 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        $user = User::where('email', $data['email'])->first();
+        $user = User::where('email', strtolower($data['email']))->first();
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Invalid email or password'], 422);
+        }
+        if ($user->disabled) {
+            return response()->json(['message' => 'This account is disabled'], 403);
         }
 
         return [
