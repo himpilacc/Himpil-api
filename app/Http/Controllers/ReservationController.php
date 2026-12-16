@@ -14,7 +14,7 @@ class ReservationController extends Controller
     {
         $d = $request->validate([
             'customer_name' => 'required|string|max:100',
-            'phone' => 'nullable|string|max:30',
+            'phone' => 'required|string|max:30|regex:/^[0-9+\s\-()]{7,20}$/',
             'arrive_at' => 'required|date',
         ]);
 
