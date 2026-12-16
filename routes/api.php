@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
 
+
+Route::get('/time', fn () => response()->json(['now' => (int) round(microtime(true) * 1000)]));
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/seats', [SeatController::class, 'index']);
     Route::get('/rates', [SeatController::class, 'rates']);
