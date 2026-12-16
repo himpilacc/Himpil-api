@@ -20,6 +20,12 @@ class Payment extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    // The GCash QR that was shown to the customer for this payment
+    public function qr(): BelongsTo
+    {
+        return $this->belongsTo(PaymentQr::class, 'payment_qr_id');
+    }
+
     // The latest approved correction, if any
     public function approvedChange(): HasOne
     {

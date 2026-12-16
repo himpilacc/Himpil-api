@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Payment;
+use App\Models\PaymentQr;
 use App\Models\RatePlan;
 use App\Models\Reservation;
 use App\Models\Seat;
@@ -80,6 +81,7 @@ class StayController extends Controller
             'method' => 'required|in:cash,gcash',
             'cash_received' => 'required_if:method,cash|nullable|numeric|min:0',
             'gcash_ref' => 'required_if:method,gcash|nullable|string|max:60',
+            'qr_id' => 'nullable|integer|exists:payment_qrs,id',
         ]);
 
         $total = $stay->total_centavos;
@@ -90,7 +92,13 @@ class StayController extends Controller
             $change = $cash - $total;
         }
 
-        $payment = DB::transaction(function () use ($stay, $d, $total, $cash, $change, $request) {
+        // For GCash, remember which QR the customer paid to (the one shown, else the one in use)
+        $qrId = null;
+        if ($d['method'] === 'gcash') {
+            $qrId = $d['qr_id'] ?? PaymentQr::where('is_active', true)->value('id');
+        }
+
+        $payment = DB::transaction(function () use ($stay, $d, $total, $cash, $change, $qrId, $request) {
             $p = Payment::create([
                 'stay_id' => $stay->id,
                 'method' => $d['method'],
@@ -98,6 +106,7 @@ class StayController extends Controller
                 'cash_received_centavos' => $cash,
                 'change_centavos' => $change,
                 'gcash_ref' => $d['gcash_ref'] ?? null,
+                'payment_qr_id' => $qrId,
                 'receipt_no' => 'HMP-'.now()->format('Ymd').'-'.str_pad((string) $stay->id, 5, '0', STR_PAD_LEFT),
                 'recorded_by' => $request->user()->id,
             ]);

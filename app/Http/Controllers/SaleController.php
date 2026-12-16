@@ -9,7 +9,7 @@ class SaleController extends Controller
     // Sales of the last 90 days, in the shape the dashboard uses
     public function index()
     {
-        return Payment::with(['stay.seat', 'recorder', 'approvedChange'])
+        return Payment::with(['stay.seat', 'recorder', 'approvedChange', 'qr:id,label'])
             ->where('created_at', '>=', now()->subDays(90))
             ->orderBy('id')
             ->get()
@@ -30,6 +30,8 @@ class SaleController extends Controller
                     'voided' => $p->isVoided(),
                     'method' => $p->method,
                     'ref' => $p->gcash_ref,
+                    'qrId' => $p->payment_qr_id,
+                    'qrLabel' => $p->qr?->label,
                     'cash' => $p->cash_received_centavos,
                     'change' => $p->change_centavos ?? 0,
                     'staff' => $p->recorder?->name,

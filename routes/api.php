@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChangeRequestController;
+use App\Http\Controllers\PaymentQrController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SaleController;
@@ -28,6 +29,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/change-requests', [ChangeRequestController::class, 'index']);
     Route::post('/change-requests', [ChangeRequestController::class, 'store']);
     Route::post('/change-requests/{changeRequest}/decide', [ChangeRequestController::class, 'decide']);
+
+    // GCash QR: staff read the active one, only the owner manages them
+    Route::get('/payment-qr/active', [PaymentQrController::class, 'active']);
+    Route::get('/payment-qrs', [PaymentQrController::class, 'index']);
+    Route::get('/payment-qrs/{paymentQr}', [PaymentQrController::class, 'show']);
+    Route::post('/payment-qrs', [PaymentQrController::class, 'store']);
+    Route::post('/payment-qrs/{paymentQr}/activate', [PaymentQrController::class, 'activate']);
 
     Route::post('/seats', [SeatController::class, 'store']);
     Route::put('/seats/{seat}', [SeatController::class, 'update']);
