@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChangeRequestController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SeatController;
 use App\Http\Controllers\StayController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +22,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/stays/{stay}/end', [StayController::class, 'end']);
     Route::post('/stays/{stay}/pay', [StayController::class, 'pay']);
     Route::post('/stays/{stay}/cancel', [StayController::class, 'cancel']);
+
+    Route::get('/sales', [SaleController::class, 'index']);
+    Route::get('/change-requests', [ChangeRequestController::class, 'index']);
+    Route::post('/change-requests', [ChangeRequestController::class, 'store']);
+    Route::post('/change-requests/{changeRequest}/decide', [ChangeRequestController::class, 'decide']);
 
     Route::get('/reports/today', [ReportController::class, 'today']);
     Route::get('/reports/daily', [ReportController::class, 'daily']);

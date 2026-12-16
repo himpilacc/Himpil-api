@@ -31,14 +31,16 @@ class ReportController extends Controller
         $from = $start->copy()->setTimezone(config('app.timezone'));
         $to = $start->copy()->addDay()->setTimezone(config('app.timezone'));
 
-        $rows = Payment::where('created_at', '>=', $from)->where('created_at', '<', $to)->get();
+        $rows = Payment::with('approvedChange')->where('created_at', '>=', $from)->where('created_at', '<', $to)->get()
+            ->reject(fn (Payment $p) => $p->isVoided());
+        $sum = fn ($list) => (int) $list->sum(fn (Payment $p) => $p->effectiveCentavos());
 
         return [
             'date' => $date,
             'sessions' => $rows->count(),
-            'total_centavos' => (int) $rows->sum('amount_centavos'),
-            'cash_centavos' => (int) $rows->where('method', 'cash')->sum('amount_centavos'),
-            'gcash_centavos' => (int) $rows->where('method', 'gcash')->sum('amount_centavos'),
+            'total_centavos' => $sum($rows),
+            'cash_centavos' => $sum($rows->where('method', 'cash')),
+            'gcash_centavos' => $sum($rows->where('method', 'gcash')),
         ];
     }
 }
